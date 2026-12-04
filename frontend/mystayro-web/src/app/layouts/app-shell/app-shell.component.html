@@ -1,0 +1,38 @@
+<div class="mock-banner">Connected to MyStayRo API — JWT auth, SQL Server data; OTP and some workflows remain simulated.</div>
+<div class="shell">
+  <aside class="shell__sidebar" aria-label="Main navigation">
+    <div class="brand">
+      <a [routerLink]="basePath()">MyStayRo</a>
+      <span class="role-chip">{{ roleLabel() }}</span>
+    </div>
+    <nav>
+      <ul>
+        @for (item of navItems(); track item.path) {
+          <li>
+            <a
+              [routerLink]="[basePath(), item.path]"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: item.path === '' }"
+              >{{ item.label }}</a
+            >
+          </li>
+        }
+      </ul>
+    </nav>
+  </aside>
+  <div class="shell__main">
+    <header class="shell__header">
+      <div class="user">
+        <span>{{ user()?.fullName }}</span>
+        <small>{{ user()?.email }}</small>
+      </div>
+      <div class="header-actions">
+        <a class="link" [routerLink]="[basePath(), 'profile']">Profile</a>
+        <button type="button" class="btn btn--ghost" (click)="logout()">Sign out</button>
+      </div>
+    </header>
+    <main class="shell__content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

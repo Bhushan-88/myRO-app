@@ -1,0 +1,104 @@
+.gateway {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-5);
+}
+
+.gateway__eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: var(--font-size-xs);
+  color: var(--color-primary);
+  font-weight: 600;
+  margin-bottom: var(--space-2);
+}
+
+.gateway__hero h1 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+
+.gateway__lead {
+  max-width: 40rem;
+}
+
+.gateway__question {
+  font-weight: 600;
+  margin: var(--space-6) 0 var(--space-4);
+  text-align: center;
+}
+
+.gateway__paths {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-5);
+  margin-bottom: var(--space-8);
+}
+
+.path {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-sm);
+
+  ol {
+    padding-left: 1.25rem;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    margin-bottom: var(--space-4);
+  }
+}
+
+.path--new {
+  border-top: 4px solid var(--color-primary);
+}
+
+.path--existing {
+  border-top: 4px solid var(--color-accent);
+}
+
+.gateway__portals h2 {
+  font-size: var(--font-size-lg);
+  margin-bottom: var(--space-3);
+}
+
+.portal-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+
+  li {
+    background: var(--color-primary-light);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+  }
+
+  .tag {
+    display: inline-block;
+    min-width: 4.5rem;
+    font-weight: 700;
+    color: var(--color-primary);
+  }
+}
+
+.gateway__meta {
+  margin-top: var(--space-6);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+.btn {
+  display: inline-block;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.btn--primary {
+  background: var(--color-primary);
+  color: #fff;
+}

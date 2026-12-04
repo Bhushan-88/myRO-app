@@ -1,0 +1,18 @@
+<div class="auth-card">
+  <h1>Verify OTP</h1>
+  <p class="intro">{{ hint }}</p>
+
+  @if (error()) {
+    <div class="alert alert--error" role="alert">{{ error() }}</div>
+  }
+
+  <form (ngSubmit)="submit()">
+    <div class="form-field">
+      <label for="otp">One-time code</label>
+      <input id="otp" name="otp" inputmode="numeric" maxlength="6" [(ngModel)]="code" required />
+    </div>
+    <button type="submit" class="btn-primary">Verify</button>
+  </form>
+
+  <p class="form-footer"><a routerLink="/login">Back to sign in</a></p>
+</div>

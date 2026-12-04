@@ -1,0 +1,42 @@
+<div class="auth-card">
+  <h1>New member registration</h1>
+  <p class="intro">
+    <strong>Approved policy (D-001 / MYR-003):</strong> Flat owners and tenants may register here. MyStayRo Admin, VTP,
+    and Society accounts are <strong>invitation-only</strong> (created by MyStayRo).
+  </p>
+
+  @if (error()) {
+    <div class="alert alert--error" role="alert">{{ error() }}</div>
+  }
+
+  <form (ngSubmit)="submit()">
+    <div class="form-field">
+      <label for="fullName">Full name</label>
+      <input id="fullName" name="fullName" [(ngModel)]="fullName" required />
+    </div>
+    <div class="form-field">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" [(ngModel)]="email" required />
+    </div>
+    <div class="form-field">
+      <label for="phone">Mobile</label>
+      <input id="phone" name="phone" type="tel" [(ngModel)]="phone" required />
+    </div>
+    <div class="form-field">
+      <label for="role">I am registering as</label>
+      <select id="role" name="role" [(ngModel)]="role">
+        @for (r of registerableRoles; track r) {
+          <option [value]="r">{{ roleLabels[r] }}</option>
+        }
+      </select>
+    </div>
+    <button type="submit" class="btn-primary" [disabled]="loading()">
+      {{ loading() ? 'Continuing…' : 'Continue to OTP' }}
+    </button>
+  </form>
+
+  <p class="form-footer invite-note">
+    Need Admin, VTP, or Society access? Use your invitation or contact MyStayRo operations.
+    <a routerLink="/login">Existing member sign-in</a>
+  </p>
+</div>

@@ -1,0 +1,20 @@
+<div class="auth-card">
+  <h1>Activate account</h1>
+  <p class="intro">Create your password to finish registration.</p>
+
+  @if (error()) {
+    <div class="alert alert--error" role="alert">{{ error() }}</div>
+  }
+
+  <form (ngSubmit)="submit()">
+    <div class="form-field">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" [(ngModel)]="password" required />
+    </div>
+    <div class="form-field">
+      <label for="confirm">Confirm password</label>
+      <input id="confirm" name="confirm" type="password" [(ngModel)]="confirm" required />
+    </div>
+    <button type="submit" class="btn-primary">Activate &amp; continue</button>
+  </form>
+</div>

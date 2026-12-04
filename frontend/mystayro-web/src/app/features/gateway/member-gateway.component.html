@@ -1,0 +1,56 @@
+<section class="gateway">
+  <header class="gateway__hero">
+    <p class="gateway__eyebrow">MyStayRo — managed residential leasing</p>
+    <h1>Real estate client registration portal</h1>
+    <p class="gateway__lead">
+      Matches the application flowchart: registration and OTP, then <strong>new member</strong> or
+      <strong>existing member</strong> paths, and routing to the correct role dashboard after login.
+    </p>
+  </header>
+
+  <p class="gateway__question">Is the user a new member or an existing member?</p>
+
+  <div class="gateway__paths">
+    <article class="path path--new">
+      <h2>New member</h2>
+      <ol>
+        <li>Select role (owner or tenant)</li>
+        <li>Complete registration &amp; OTP verification</li>
+        <li>Create password and activate account</li>
+        <li>Open your role dashboard</li>
+      </ol>
+      <a routerLink="/auth/register" class="btn btn--primary">Continue as new member</a>
+    </article>
+
+    <article class="path path--existing">
+      <h2>Existing member</h2>
+      <ol>
+        <li>Sign in with email and password</li>
+        <li>System validates credentials (API + JWT)</li>
+        <li>Route to VTP, Admin, Owner, Tenant, or Society dashboard</li>
+      </ol>
+      <a routerLink="/login" class="btn btn--primary">Continue as existing member</a>
+    </article>
+  </div>
+
+  <section class="gateway__portals" aria-labelledby="portals-heading">
+    <h2 id="portals-heading">Five role portals (after login)</h2>
+    <ul class="portal-grid">
+      <li><span class="tag">VTP</span> Projects, inventory, leasing, service &amp; revenue reports</li>
+      <li><span class="tag">Admin</span> Operations, verification, documents, renewals</li>
+      <li><span class="tag">Owner</span> Properties, consent, uploads, enquiries</li>
+      <li><span class="tag">Tenant</span> Discover, enquire, documents, leasing progress</li>
+      <li><span class="tag">Society</span> Inventory, revenue share, resident services</li>
+    </ul>
+  </section>
+
+  <p class="gateway__meta">
+    <a routerLink="/prototype-walkthrough">Five-role prototype walkthrough (MYR-176)</a>
+    ·
+    <a routerLink="/welcome">Platform overview</a>
+    · Speckit baseline:
+    <code>docs/spec.md</code>,
+    <code>docs/plan.md</code>,
+    <code>docs/traceability/screen-requirement-map.md</code>
+  </p>
+</section>

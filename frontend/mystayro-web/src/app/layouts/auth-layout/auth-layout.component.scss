@@ -1,0 +1,52 @@
+.auth-layout {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.auth-layout__brand {
+  background: linear-gradient(160deg, var(--color-primary) 0%, #064949 100%);
+  color: #fff;
+  padding: var(--space-8) var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+
+  .logo {
+    font-size: var(--font-size-2xl);
+    font-weight: 700;
+    color: #fff;
+    text-decoration: none;
+  }
+
+  p {
+    color: rgba(255, 255, 255, 0.85);
+    max-width: 28rem;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 1.25rem;
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .note {
+    font-size: var(--font-size-sm);
+    margin-top: auto;
+    padding: var(--space-3);
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: var(--radius-md);
+  }
+}
+
+.auth-layout__panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+  background: var(--color-bg);
+}
