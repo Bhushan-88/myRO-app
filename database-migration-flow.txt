@@ -1,0 +1,110 @@
+MyStayRo — How Automated RDS Database Migration & Seeding Works (Step-by-Step)
+=============================================================================
+
+This document traces the complete, end-to-end execution flow from Terraform
+provisioning an empty RDS SQL Server instance to the .NET 10 API automatically
+migrating, seeding, and serving authenticated requests.
+
+
+Step 1: Terraform Creates an Empty RDS SQL Server Instance (infra/terraform/data.tf)
+------------------------------------------------------------------------------------
+- Terraform provisions the RDS instance `mystayro-sqlserver` (`sqlserver-ex` on
+  `db.t3.micro`, 20 GB `gp2`, inside private subnets).
+- At this stage, the `MyStayRo` database and its tables do NOT exist yet—only
+  the SQL Server engine and system databases (`master`, `model`, `msdb`, `tempdb`)
+  are present.
+- Terraform combines the RDS endpoint, master username (`mystayroadmin`), and the
+  auto-generated `random_password.db` into an ADO.NET connection string and stores
+  it as an encrypted `SecureString` in AWS SSM Parameter Store
+  (`/mystayro/pilot/db-connection`):
+    Server=<rds-endpoint>,1433;Database=MyStayRo;User Id=mystayroadmin;Password=<password>;TrustServerCertificate=True
+
+
+Step 2: ECS Container Boot Injects Secrets & Establishes VPC Connectivity
+        (infra/terraform/compute.tf & infra/terraform/vpc.tf)
+-------------------------------------------------------------------------
+- When the ECS Fargate task starts:
+  1. IAM Secret Injection: `mystayro-ecs-execution-role` decrypts
+     `/mystayro/pilot/db-connection` and `/mystayro/pilot/jwt-key` from SSM
+     Parameter Store and injects them as container environment variables:
+     `ConnectionStrings__Default` and `Jwt__Key`.
+  2. .NET Configuration Override: In .NET configuration, a double underscore
+     (`__`) maps to a colon (`:`). Therefore, `ConnectionStrings__Default`
+     automatically overrides the LocalDB connection string in
+     `backend/MyStayRo.Api/appsettings.json` with the RDS SQL Server connection
+     string.
+  3. Private VPC Networking: Security group `mystayro-rds-sg` permits TCP port
+     1433 from `mystayro-ecs-sg`, allowing the ECS task to reach the private RDS
+     instance over the VPC local route (`10.0.0.0/16`).
+
+
+Step 3: .NET Startup Registers MyStayRoDbContext (backend/MyStayRo.Api/Program.cs)
+----------------------------------------------------------------------------------
+- Inside the container, `dotnet MyStayRo.Api.dll` starts with
+  `ASPNETCORE_ENVIRONMENT=Production`.
+- Because the environment is not `Testing`, `Program.cs` registers
+  `MyStayRoDbContext` using `UseSqlServer(builder.Configuration.GetConnectionString("Default"))`.
+
+
+Step 4: DbSeeder.SeedAsync() Runs Before Kestrel Starts (Program.cs -> DbSeeder.cs)
+-----------------------------------------------------------------------------------
+- Before `app.Run()` starts the Kestrel web server on port 8080, `Program.cs`
+  creates a dependency-injection scope and executes:
+    await DbSeeder.SeedAsync(db, logger);
+- Inside `backend/MyStayRo.Api/Data/DbSeeder.cs`, `db.Database.IsRelational()`
+  evaluates to `true` (SQL Server provider), so EF Core immediately executes:
+    await db.Database.MigrateAsync(ct);
+
+
+Step 5: What MigrateAsync() Does Internally (DB Creation + 9 Migrations)
+------------------------------------------------------------------------
+1. Database Creation (`MyStayRo`):
+   - EF Core connects to SQL Server's `master` database and checks whether
+     `MyStayRo` exists.
+   - Because it does not exist and the RDS master user (`mystayroadmin`) holds
+     the `dbcreator` role, EF Core executes `CREATE DATABASE [MyStayRo]`.
+2. Migration Tracking Table (`__EFMigrationsHistory`):
+   - EF Core creates `[MyStayRo].[dbo].[__EFMigrationsHistory]` to record which
+     migrations have been applied.
+3. Sequential Execution of All 9 Migrations:
+   - All 9 C# migrations from `backend/MyStayRo.Api/Data/Migrations/`
+     (`20261203103532_InitialCreate` through `20261203114835_AddAuditEvents`)
+     are compiled into `MyStayRo.Api.dll`.
+   - EF Core translates each migration's `Up()` method into SQL `CREATE TABLE`,
+     `ALTER TABLE`, and `CREATE INDEX` statements, creating all 11 tables
+     (`Users`, `Projects`, `Buildings`, `Properties`, `Enquiries`,
+     `OwnerConsents`, `RentBands`, `Documents`, `Tenancies`, `ServiceTickets`,
+     `AuditEvents`) and recording each migration ID in `__EFMigrationsHistory`.
+   - On future container restarts, `MigrateAsync()` reads
+     `__EFMigrationsHistory` and skips already-applied migrations.
+
+
+Step 6: Demo Data Seeding (backend/MyStayRo.Api/Data/DbSeeder.cs)
+-----------------------------------------------------------------
+- Immediately after `MigrateAsync()` finishes, `DbSeeder` checks:
+    if (await db.Users.AnyAsync(ct)) return;
+- Because the `Users` table is empty on first boot, `DbSeeder` inserts:
+  - 6 demo users (`admin@mystayro.com`, `owner@demo.com`, `owner2@demo.com`,
+    `tenant@demo.com`, `vtp@demo.com`, `society@demo.com`) with passwords hashed
+    via `BCrypt.Net.BCrypt.HashPassword("Demo@123")`.
+  - Demo projects (`Green Valley Residency`, `Skyline Heights`), buildings,
+    rent bands, properties, owner consents, documents, tenancies, and service
+    tickets, then commits them with `SaveChangesAsync()`.
+- On subsequent restarts, `db.Users.AnyAsync()` returns `true`, preventing
+  duplicate seed data.
+
+
+Step 7: Kestrel Boot -> ALB Health Check -> Verified Live Login
+---------------------------------------------------------------
+- Once `DbSeeder.SeedAsync()` completes without errors, `app.Run()` starts
+  Kestrel on container port `8080`.
+- The ALB probes `GET /api/health` (within the ECS service's 120-second
+  `health_check_grace_period_seconds`), receives `HTTP 200`, and marks the ECS
+  task healthy.
+- When `POST /api/auth/login` is called (`AuthController.cs`):
+  1. The API queries `admin@mystayro.com` (`Priya Nair`) from the RDS `Users`
+     table.
+  2. `BCrypt.Verify("Demo@123", user.PasswordHash)` succeeds.
+  3. An audit row (`LoginSuccess`) is written to the RDS `AuditEvents` table.
+  4. `JwtTokenService` signs a JWT using the `Jwt__Key` injected from SSM and
+     returns `HTTP/2 200` through CloudFront.
